@@ -322,6 +322,28 @@
           "opponent": 3
         }
       ]
+    },
+    {
+      "id": "match-17",
+      "seq": 17,
+      "date": "2026-11-14",
+      "surface": "astro",
+      "location": "Bishop",
+      "conditions": [
+        "sunny"
+      ],
+      "tempC": 8,
+      "fidelity": "sets",
+      "sets": [
+        {
+          "alan": 3,
+          "opponent": 6
+        },
+        {
+          "alan": 1,
+          "opponent": 6
+        }
+      ]
     }
   ]
 }
