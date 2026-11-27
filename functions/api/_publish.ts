@@ -11,7 +11,7 @@
 
 import { appendMatch, NewMatchInput, replaceMatch, serializeDataset } from "../../src/domain/addMatch";
 import { isUnfinished } from "../../src/domain/deriveStats";
-import { DeucelineDataset } from "../../src/domain/schema";
+import { DeucelineDataset, Match } from "../../src/domain/schema";
 import { DatasetValidationError, validateDataset } from "../../src/domain/validateDataset";
 
 // A store failure that already knows how it should surface to the client
@@ -78,6 +78,11 @@ function rejected(reason: unknown): PublishResult {
   return reply(422, { error: "Match rejected.", issues });
 }
 
+// Commit messages name the year-end finals so the repo history shows it at a glance.
+function stageTag(match: Match): string {
+  return match.stage === "finals" ? " (finals)" : "";
+}
+
 function isObject(value: unknown): value is Record<string, unknown> {
   return typeof value === "object" && value !== null;
 }
@@ -114,7 +119,7 @@ export async function handleAddMatch(store: DatasetStore, body: unknown): Promis
 
     // The commit message format is part of the repo history convention.
     const newMatch = next.matches[next.matches.length - 1];
-    const message = `Add match ${newMatch.seq}: ${input.surface}${input.date ? ` on ${input.date}` : ""}`;
+    const message = `Add match ${newMatch.seq}${stageTag(newMatch)}: ${input.surface}${input.date ? ` on ${input.date}` : ""}`;
     await store.write(serializeDataset(next), message, version);
 
     // Return the full next dataset so the client refreshes immediately.
@@ -154,7 +159,8 @@ export async function handleUpdateMatch(store: DatasetStore, body: unknown): Pro
       return rejected(reason);
     }
 
-    const message = `Update match ${existing.seq}: ${input.surface}${input.date ? ` on ${input.date}` : ""}`;
+    const updated = next.matches.find((match) => match.id === id)!;
+    const message = `Update match ${existing.seq}${stageTag(updated)}: ${input.surface}${input.date ? ` on ${input.date}` : ""}`;
     await store.write(serializeDataset(next), message, version);
 
     return reply(200, { ok: true, seq: existing.seq, dataset: next });

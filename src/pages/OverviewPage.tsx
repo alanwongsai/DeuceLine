@@ -1,11 +1,12 @@
 import { identityColor, identityTextStyle } from "../components/identityStyle";
-import { ReactNode, useState } from "react";
+import { ReactNode, useMemo, useState } from "react";
 import { MatchDetail } from "../components/MatchDetail";
 import { OverviewSheets, OverviewSheetState } from "../components/OverviewSheets";
 import { SurfaceBadge } from "../components/SurfaceBadge";
 import { useCountUp } from "../components/useMotion";
 import { deriveCadence, deriveFirstSetConversion, deriveOverviewStats, formatNeutralScoreline, formatWinnerScoreline, isUnfinished, sortMatchesNewestFirst } from "../domain/deriveStats";
 import { deriveRivalryNote } from "../domain/narrative";
+import { deriveLatestFinals, FinalsOutcome, isFinals, regularMatches } from "../domain/seasons";
 import { DeucelineDataset, Match, PlayerKey } from "../domain/schema";
 
 type OverviewPageProps = {
@@ -15,8 +16,13 @@ type OverviewPageProps = {
 };
 
 export function OverviewPage({ dataset, onUpdateMatch, onShowMatches }: OverviewPageProps) {
-  const stats = deriveOverviewStats(dataset.matches);
-  const cadence = deriveCadence(dataset.matches, new Date());
+  // The year-end finals stands apart from the regular-season record: every
+  // regular stat, sheet and narrative reads `regular`; the finals has its own card.
+  const regularDataset = useMemo(() => ({ ...dataset, matches: regularMatches(dataset.matches) }), [dataset]);
+  const regular = regularDataset.matches;
+  const finals = deriveLatestFinals(dataset.matches);
+  const stats = deriveOverviewStats(regular);
+  const cadence = deriveCadence(regular, new Date());
   const players = dataset.rivalry.players;
   const [selectedMatch, setSelectedMatch] = useState<Match | null>(null);
   const [sheet, setSheet] = useState<OverviewSheetState | null>(null);
@@ -41,8 +47,8 @@ export function OverviewPage({ dataset, onUpdateMatch, onShowMatches }: Overview
   const streakWinner = stats.currentStreak.winner;
   const winRates = formatPercentagePair(stats.matchRecord.alan, stats.matchRecord.opponent);
   const leader: PlayerKey | null = lead === 0 ? null : lead > 0 ? "alan" : "opponent";
-  const note = deriveRivalryNote(dataset.matches, names);
-  const conversion = deriveFirstSetConversion(dataset.matches);
+  const note = deriveRivalryNote(regular, names);
+  const conversion = deriveFirstSetConversion(regular);
 
   return (
     <main className="screen screen-overview journal-book">
@@ -59,7 +65,7 @@ export function OverviewPage({ dataset, onUpdateMatch, onShowMatches }: Overview
           onClick={() => setSheet({ kind: "story" })}
           aria-label={`Rivalry record: ${names.alan} ${stats.matchRecord.alan}, ${names.opponent} ${stats.matchRecord.opponent}; ${stats.totalMatches} finished matches; win rate ${names.alan} ${winRates.alan}, ${names.opponent} ${winRates.opponent}. Open the full rivalry story`}
         >
-          <span className="journal-rivalry-kicker">Head-to-head</span>
+          <span className="journal-rivalry-kicker">{finals ? "Head-to-head · Regular season" : "Head-to-head"}</span>
           <span className="journal-rivalry-names">
             <strong><span className="identity-mark" style={{ background: identityColor("alan") }} />{names.alan}</strong>
             <i>vs</i>
@@ -73,6 +79,8 @@ export function OverviewPage({ dataset, onUpdateMatch, onShowMatches }: Overview
           <span className="journal-rivalry-meta">{stats.totalMatches} finished matches{stats.totalMatches ? <> · {leader ? <b style={identityTextStyle(leader)}>{players[leader].displayName} {winRates[leader]}</b> : <b>50% each</b>}</> : null}</span>
           <span className="journal-rivalry-action">Open rivalry story <img src="./assets/icons/chevron-right.svg" alt="" aria-hidden="true" /></span>
         </button>
+
+        {finals ? <FinalsCard outcome={finals} players={players} onOpen={() => setSelectedMatch(finals.match)} /> : null}
 
         <div className="journal-handnote">
           <span className="eyebrow">From the sidelines</span>
@@ -184,7 +192,7 @@ export function OverviewPage({ dataset, onUpdateMatch, onShowMatches }: Overview
         <OverviewSheets
           key={sheet.kind === "surface" ? `surface-${sheet.surface}` : sheet.kind}
           sheet={sheet}
-          dataset={dataset}
+          dataset={regularDataset}
           stats={stats}
           onChange={setSheet}
           onSelectMatch={(match) => {
@@ -195,6 +203,49 @@ export function OverviewPage({ dataset, onUpdateMatch, onShowMatches }: Overview
         />
       ) : null}
     </main>
+  );
+}
+
+// The year-end finals: crowned apart from the regular-season record. Coloured by
+// the champion's identity once decided; split Alan/Andy while still in progress.
+function FinalsCard({ outcome, players, onOpen }: { outcome: FinalsOutcome; players: DeucelineDataset["rivalry"]["players"]; onOpen: () => void }) {
+  const { match, champion, year } = outcome;
+  const title = `${year ? `${year} ` : ""}Year-End Finals`;
+  if (!champion) {
+    const score = formatNeutralScoreline(match);
+    return (
+      <button type="button" className="journal-finals journal-finals-pending" onClick={onOpen} aria-label={`${title} in progress. ${players.alan.displayName} ${score.alan}, ${players.opponent.displayName} ${score.opponent}. Open details`}>
+        <TrophyIcon />
+        <span className="journal-finals-copy">
+          <span className="journal-finals-kicker">{title}</span>
+          <strong>Title on the line</strong>
+          <small><span style={identityTextStyle("alan")}>{players.alan.displayName} {score.alan}</span> — <span style={identityTextStyle("opponent")}>{score.opponent} {players.opponent.displayName}</span>{score.setScores ? ` · ${score.setScores.join(", ")}` : ""}</small>
+        </span>
+        <img className="journal-expand" src="./assets/icons/chevron-right.svg" alt="" aria-hidden="true" />
+      </button>
+    );
+  }
+  const score = formatWinnerScoreline(match);
+  return (
+    <button type="button" className="journal-finals" style={{ ["--champion" as string]: identityColor(champion) }} onClick={onOpen} aria-label={`${title}: ${players[champion].displayName} is champion, winning ${score.score}. Open details`}>
+      <TrophyIcon />
+      <span className="journal-finals-copy">
+        <span className="journal-finals-kicker">{title}</span>
+        <strong><span style={identityTextStyle(champion)}>{players[champion].displayName}</span> · Champion</strong>
+        <small>Won {score.score}{score.setScores ? ` · ${score.setScores.join(", ")}` : ""}</small>
+      </span>
+      <img className="journal-expand" src="./assets/icons/chevron-right.svg" alt="" aria-hidden="true" />
+    </button>
+  );
+}
+
+function TrophyIcon() {
+  return (
+    <svg className="journal-finals-trophy" viewBox="0 0 24 24" aria-hidden="true" fill="none" stroke="currentColor" strokeWidth="1.5" strokeLinecap="round" strokeLinejoin="round">
+      <path d="M7 4h10v5a5 5 0 0 1-10 0V4Z" />
+      <path d="M7 6H4.5a2.5 2.5 0 0 0 2.6 3.5M17 6h2.5a2.5 2.5 0 0 1-2.6 3.5" />
+      <path d="M12 14v3.5M8.5 20.5h7M9.5 20.5l.5-3h4l.5 3" />
+    </svg>
   );
 }
 
@@ -235,7 +286,7 @@ function ExpandedChapter({ match, number, players, onOpen }: ChapterProps) {
       <button type="button" className="journal-expanded-chapter journal-expanded-unfinished" onClick={onOpen} aria-label={`Latest match in progress. ${players.alan.displayName} ${score.alan}, ${players.opponent.displayName} ${score.opponent}. Open details`}>
         <span className="journal-chapter-stripe" style={{ background: splitStripe }} />
         <span className="journal-chapter-copy">
-          <span className="journal-chapter-eyebrow">Chapter {number} · In progress</span>
+          <span className="journal-chapter-eyebrow">Chapter {number} · {isFinals(match) ? "Finals in progress" : "In progress"}</span>
           <span className="journal-chapter-date">{match.date ? shortDate(match.date) : `Match ${match.seq}`} · {match.location ?? "Location unknown"}</span>
           <strong><span style={identityTextStyle("alan")}>{players.alan.displayName} {score.alan}</span>—<span style={identityTextStyle("opponent")}>{score.opponent} {players.opponent.displayName}</span></strong>
           <span className="journal-set-scores">{score.setScores?.join(", ") ?? `${score.alan}—${score.opponent} so far`}</span>
@@ -252,7 +303,7 @@ function ExpandedChapter({ match, number, players, onOpen }: ChapterProps) {
     <button type="button" className="journal-expanded-chapter" onClick={onOpen} aria-label={`Latest chapter. ${winner.displayName} won ${score.score}. Open details`}>
       <span className="journal-chapter-stripe" style={{ background: identityColor(score.winner) }} />
       <span className="journal-chapter-copy">
-        <span className="journal-chapter-eyebrow">Chapter {number}</span>
+        <span className="journal-chapter-eyebrow">Chapter {number}{isFinals(match) ? " · Year-End Finals" : ""}</span>
         <span className="journal-chapter-date">{match.date ? shortDate(match.date) : `Match ${match.seq}`} · {match.location ?? "Location unknown"}</span>
         <strong><span className="identity-mark" style={{ background: identityColor(score.winner) }} /><span style={identityTextStyle(score.winner)}>{winner.displayName}</span> won <span style={identityTextStyle(score.winner)}>{score.score}</span></strong>
         <span className="journal-set-scores">{score.setScores?.join(", ") ?? `${score.score} final`}</span>

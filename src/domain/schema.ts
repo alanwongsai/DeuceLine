@@ -49,7 +49,16 @@ type MatchBase = {
   // winner was decided (e.g. 1–1 in sets, more to play). Absent = finished.
   // Unfinished matches are excluded from every derived stat until completed.
   status?: "unfinished";
+  // Raw input, not derived: the occasion this match was played as. "finals" is
+  // the year-end finals — it stands apart from the regular-season record (never
+  // counted in H2H, streaks or splits), crowns that season's champion, and closes
+  // the season. Absent = a regular match.
+  stage?: MatchStage;
 };
+
+export const MATCH_STAGES = ["finals"] as const;
+
+export type MatchStage = (typeof MATCH_STAGES)[number];
 
 // Highest fidelity: we know the game score of every set.
 export type DetailedMatch = MatchBase & {

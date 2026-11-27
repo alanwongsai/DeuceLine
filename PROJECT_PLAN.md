@@ -230,6 +230,26 @@ with the selected CSS glass study. No match-data changes or live test matches.
 
 Full WeChat client behavior and 体验版 upload remain Phase 12, outside this migration.
 
+## Phase 13: Year-End Finals + seasons
+
+Settled with Alan (2026-11-27): the year-end finals stands apart from the regular season, and
+a new season starts after each finals so next year's record begins at 0–0 while past seasons
+stay reviewable.
+
+- Raw `stage: "finals"` on a match (schema, validation, publish core, add/update form
+  "Occasion" switch); finals excluded from every regular-season stat; Overview finals card;
+  "Finals" labels in Matches, detail and review. — done (v0.15.0)
+- Seasons derived from finals boundaries (no stored season field — the six undated early
+  matches belong by `seq`): season switcher on Overview (current season by default, with
+  past seasons and All-time), season grouping/filter on Matches, and a new-season empty
+  state that links back to the last season and all-time. — next
+- Champion splash: a full-screen champion banner after a finals is decided, shown once per
+  device per season (dismissal kept in `localStorage` as a UI preference, never data) and
+  re-openable from the finals card. Ships with a CSS fallback poster; the illustrated
+  "champion roar" artwork (one per possible champion) is added as static assets later. — next
+- Mini program: picks up the domain (`regularMatches`, finals outcome) through `build:core`;
+  its UI follows its own port phases.
+
 ## Future Phases
 
 - General match editing / correction of finished matches (beyond completing an unfinished one).

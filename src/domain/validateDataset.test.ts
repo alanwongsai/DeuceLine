@@ -314,3 +314,15 @@ describe("validateDataset — tennis scoring rules", () => {
     expect(expectIssues(onTally)).toContain("match match-1 has unknown field: matchTiebreak.");
   });
 });
+
+describe("validateDataset — stage", () => {
+  it("accepts the finals stage and rejects anything else", () => {
+    const finals = validDataset();
+    (finals.matches[1] as Record<string, unknown>).stage = "finals";
+    expect(() => validateDataset(finals)).not.toThrow();
+
+    const unknown = validDataset();
+    (unknown.matches[1] as Record<string, unknown>).stage = "semis";
+    expect(expectIssues(unknown)).toContain('match match-2 stage must be "finals" when present.');
+  });
+});

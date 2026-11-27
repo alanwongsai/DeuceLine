@@ -57,6 +57,25 @@
 
 ## Log
 
+### v0.15.0 — 2026-11-27
+- Year-End Finals support, ahead of the 2026 finals on 2026-11-29. A match may carry raw
+  `stage: "finals"` (schema, `validateDataset`, JSON schema, `appendMatch`/`replaceMatch`, and
+  the publish core, whose commit message reads `Add match N (finals): …`).
+- New `src/domain/seasons.ts`: `isFinals`, `regularMatches`, `deriveFinalsOutcome`,
+  `deriveLatestFinals`. The finals is excluded from every regular-season stat (H2H, ledger,
+  sheets, narrative, match context); its champion is derived, never stored.
+- Add/update form gains an "Occasion" switch (Regular / Year-End Finals); review shows the
+  champion line and that the regular-season H2H is unchanged.
+- Overview: H2H kicker reads "Head-to-head · Regular season" once a finals exists, and a finals
+  card (trophy, champion in identity colour, or "Title on the line" split card while
+  unfinished) opens the finals detail ("The crown"). Matches cards and detail show a "Finals"
+  pill; the latest chapter eyebrow reads "Year-End Finals".
+- Docs: ENGINE (data shape + validation), PROJECT_PLAN (Phase 13), MEMORY (finals/season
+  decision), MINIPROGRAM (data-flow snippet). Season switcher and champion splash are next.
+- Typecheck (app + functions), tests (137), build and build:core pass. Verified in the dev
+  preview at 375px with a temporary local finals entry (finished and unfinished), then the
+  dataset was restored; no data change is committed.
+
 ### v0.14.8 — 2026-10-22
 - Reverted v0.14.7 at Alan's request: the Overview head-to-head card and the Grand Slam
   theme picker are back to their v0.14.6 size and layout (`src/styles/journal.css` restored

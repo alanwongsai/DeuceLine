@@ -1,4 +1,4 @@
-import { DeucelineDataset, Match, PlayerKey, PointScore, SetScore, Surface, WeatherTag } from "./schema";
+import { DeucelineDataset, Match, MatchStage, PlayerKey, PointScore, SetScore, Surface, WeatherTag } from "./schema";
 
 // Raw form input for one new match. Empty optional fields are omitted from the
 // stored match, matching the hand-written style of the dataset file.
@@ -15,6 +15,8 @@ export type NewMatchInput = {
   // Present only for a match suspended before a winner was decided; omitted for
   // a normal finished match.
   status?: "unfinished";
+  // Present only for the year-end finals; omitted for a regular match.
+  stage?: MatchStage;
 } & (
   | { fidelity: "sets"; sets: SetScore[]; matchTiebreak?: PointScore }
   | { fidelity: "matchScore"; matchScore: Record<PlayerKey, number> }
@@ -28,6 +30,7 @@ function buildMatchBody(input: NewMatchInput, identity: { id: string; seq: numbe
   return {
     id: identity.id,
     seq: identity.seq,
+    ...(input.stage ? { stage: input.stage } : {}),
     ...(input.date ? { date: input.date } : {}),
     surface: input.surface,
     ...(input.location?.trim() ? { location: input.location.trim() } : {}),

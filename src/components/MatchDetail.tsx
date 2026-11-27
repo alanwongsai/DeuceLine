@@ -10,6 +10,7 @@ import {
   matchGamesTally,
 } from "../domain/deriveStats";
 import { Match, Player, PlayerKey, PointScore } from "../domain/schema";
+import { deriveFinalsOutcome, isFinals, regularMatches } from "../domain/seasons";
 import { Modal } from "./Modal";
 import { LeadSparkline } from "./LeadSparkline";
 import { PlayerComparison } from "./PlayerComparison";
@@ -37,9 +38,15 @@ export function MatchDetail({ match, players, matches, onClose, onUpdate, onSele
     return <UnfinishedDetail match={match} players={players} onClose={onClose} onUpdate={onUpdate} onSelectMatch={onSelectMatch} previous={previous} next={next} />;
   }
 
+  if (isFinals(match)) {
+    return <FinalsDetail match={match} players={players} onClose={onClose} onSelectMatch={onSelectMatch} previous={previous} next={next} />;
+  }
+
+  // Rivalry impact is regular-season only: the finals never moves the H2H.
+  const regular = regularMatches(matches);
   const result = deriveMatchResult(match);
   const scoreline = formatWinnerScoreline(match);
-  const context = deriveMatchContext(matches, match.id);
+  const context = deriveMatchContext(regular, match.id);
   // Finished match: winner is always known.
   const winner = players[result.winner as PlayerKey];
   const games = match.fidelity === "sets" ? matchGamesTally(match) : null;
@@ -109,8 +116,8 @@ export function MatchDetail({ match, players, matches, onClose, onUpdate, onSele
           </p>
         ))}
         <LeadSparkline
-          timeline={deriveTimeline(matches)}
-          matches={matches}
+          timeline={deriveTimeline(regular)}
+          matches={regular}
           players={players}
           highlightMatchId={match.id}
           interactive={false}
@@ -140,7 +147,7 @@ function UnfinishedDetail({
   return (
     <Modal
       titleId="matchDetailTitle"
-      eyebrow={match.date ? `${formatDate(match.date)} · Match ${match.seq}` : `Match ${match.seq} · Date unknown`}
+      eyebrow={`${match.date ? `${formatDate(match.date)} · Match ${match.seq}` : `Match ${match.seq} · Date unknown`}${isFinals(match) ? " · Finals" : ""}`}
       title={
         <>
           In progress · <PlayerComparison alan={neutral.alan} opponent={neutral.opponent} />
@@ -150,6 +157,7 @@ function UnfinishedDetail({
     >
       <div className="detail-meta">
         <span className="status-pill">In progress</span>
+        {isFinals(match) ? <span className="status-pill finals-pill">Finals</span> : null}
         <SurfaceBadge surface={match.surface} />
         <span>{match.location ?? "Location unknown"}</span>
         <span className={`fidelity-label ${match.fidelity === "sets" ? "fidelity-detailed" : "fidelity-summary"}`}>
@@ -169,8 +177,12 @@ function UnfinishedDetail({
       {match.notes ? <p className="match-notes">{match.notes}</p> : null}
 
       <div className="detail-impact">
-        <p className="eyebrow">Rivalry impact</p>
-        <p className="detail-sub">This match is still in progress — it won't count in the record until it's finished.</p>
+        <p className="eyebrow">{isFinals(match) ? "Year-End Finals" : "Rivalry impact"}</p>
+        <p className="detail-sub">
+          {isFinals(match)
+            ? "The finals is still in progress — the champion is crowned once it's finished."
+            : "This match is still in progress — it won't count in the record until it's finished."}
+        </p>
       </div>
 
       {onUpdate ? (
@@ -178,6 +190,64 @@ function UnfinishedDetail({
           Update result
         </button>
       ) : null}
+
+      <MatchPager previous={previous} next={next} onSelectMatch={onSelectMatch} />
+    </Modal>
+  );
+}
+
+// The year-end finals: same score detail as any match, but its impact is the
+// crown, not the regular-season H2H (which it never touches).
+function FinalsDetail({
+  match,
+  players,
+  onClose,
+  onSelectMatch,
+  previous,
+  next,
+}: Omit<MatchDetailProps, "matches" | "onUpdate"> & { previous: Match | null; next: Match | null }) {
+  const scoreline = formatWinnerScoreline(match);
+  const { year } = deriveFinalsOutcome(match);
+  const winner = players[scoreline.winner];
+  const games = match.fidelity === "sets" ? matchGamesTally(match) : null;
+
+  return (
+    <Modal
+      titleId="matchDetailTitle"
+      eyebrow={`${year ? `${year} ` : ""}Year-End Finals · ${match.date ? formatDate(match.date) : "Date unknown"}`}
+      title={
+        <>
+          <span style={identityTextStyle(scoreline.winner)}>{winner.displayName}</span> won <span style={identityTextStyle(scoreline.winner)}>{scoreline.score}</span>
+        </>
+      }
+      onClose={onClose}
+    >
+      <div className="detail-meta">
+        <span className="status-pill finals-pill">Finals</span>
+        <SurfaceBadge surface={match.surface} />
+        <span>{match.location ?? "Location unknown"}</span>
+        <span className={`fidelity-label ${match.fidelity === "sets" ? "fidelity-detailed" : "fidelity-summary"}`}>
+          {match.fidelity === "sets" ? "Full set scores" : "Score summary"}
+        </span>
+        <WeatherBadges conditions={match.conditions} tempC={match.tempC} />
+      </div>
+
+      {match.fidelity === "sets" ? (
+        <SetList match={match} players={players} />
+      ) : (
+        <p className="set-line set-line-missing">Score summary only · final set tally {scoreline.score}</p>
+      )}
+
+      {match.notes ? <p className="match-notes">{match.notes}</p> : null}
+
+      <div className="detail-impact">
+        <p className="eyebrow">The crown</p>
+        <p className="detail-h2h">
+          <span style={identityTextStyle(scoreline.winner)}>{winner.displayName}</span> · {year ? `${year} ` : ""}Champion
+        </p>
+        <p className="detail-sub">The finals stands apart from the regular-season head-to-head.</p>
+        {games ? <p className="detail-games">Known games · <PlayerComparison alan={`${players.alan.displayName} ${games.alan}`} opponent={`${games.opponent} ${players.opponent.displayName}`} /></p> : null}
+      </div>
 
       <MatchPager previous={previous} next={next} onSelectMatch={onSelectMatch} />
     </Modal>

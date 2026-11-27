@@ -115,6 +115,9 @@
         "status": {
           "const": "unfinished"
         },
+        "stage": {
+          "const": "finals"
+        },
         "fidelity": {
           "enum": ["sets", "matchScore"]
         }

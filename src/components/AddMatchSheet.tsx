@@ -11,6 +11,7 @@ import {
   sortMatchesNewestFirst,
 } from "../domain/deriveStats";
 import { DeucelineDataset, Match, PlayerKey, SetScore, Surface, SURFACES, WeatherTag, WEATHER_TAGS } from "../domain/schema";
+import { deriveFinalsOutcome, isFinals, regularMatches } from "../domain/seasons";
 import { describeFormIssue } from "../domain/formIssues";
 import { DatasetValidationError, validateDataset } from "../domain/validateDataset";
 import { Modal } from "./Modal";
@@ -128,6 +129,9 @@ export function AddMatchSheet({ dataset, onClose, editMatch, onPublished }: AddM
   // silently re-save it as still in progress. The toggle is there if it really is
   // still suspended.
   const [status, setStatus] = useState<"finished" | "unfinished">("finished");
+  // The year-end finals is per-occasion: it never carries over from the last
+  // match, only an edited finals reseeds it.
+  const [stage, setStage] = useState<"regular" | "finals">(editMatch?.stage === "finals" ? "finals" : "regular");
   const [setRows, setSetRows] = useState<SetRowState[]>(() => setRowsFromMatch(editMatch));
   const [decider, setDecider] = useState<Decider>(() => deciderFromMatch(editMatch));
   const [matchTiebreak, setMatchTiebreak] = useState<Record<PlayerKey, string>>(() => matchTiebreakFromMatch(editMatch));
@@ -154,7 +158,7 @@ export function AddMatchSheet({ dataset, onClose, editMatch, onPublished }: AddM
   const issueListRef = useRef<HTMLUListElement | null>(null);
   const discardOnExit = useRef(false);
 
-  const draftKey = JSON.stringify({ date, surface, location, conditions, tempC, fidelity, status, setRows, decider, matchTiebreak, tally, notes });
+  const draftKey = JSON.stringify({ date, surface, location, conditions, tempC, fidelity, status, stage, setRows, decider, matchTiebreak, tally, notes });
   const initialDraftKey = useRef<string | null>(null);
   if (initialDraftKey.current === null) initialDraftKey.current = draftKey;
   const hasDraft = draftKey !== initialDraftKey.current;
@@ -180,6 +184,7 @@ export function AddMatchSheet({ dataset, onClose, editMatch, onPublished }: AddM
       ...(tempValue !== undefined ? { tempC: tempValue } : {}),
       notes,
       ...(status === "unfinished" ? { status } : {}),
+      ...(stage === "finals" ? { stage } : {}),
     } as const;
     if (fidelity === "matchScore") {
       return {
@@ -450,7 +455,8 @@ export function AddMatchSheet({ dataset, onClose, editMatch, onPublished }: AddM
       ? candidate.matches.find((match) => match.id === editMatch.id)!
       : candidate.matches[candidate.matches.length - 1];
     const unfinished = isUnfinished(newMatch);
-    const record = deriveOverviewStats(candidate.matches).matchRecord;
+    const record = deriveOverviewStats(regularMatches(candidate.matches)).matchRecord;
+    const finalsYear = isFinals(newMatch) ? deriveFinalsOutcome(newMatch).year : null;
     const neutral = unfinished ? formatNeutralScoreline(newMatch) : null;
     const scoreline = unfinished ? null : formatWinnerScoreline(newMatch);
 
@@ -481,13 +487,26 @@ export function AddMatchSheet({ dataset, onClose, editMatch, onPublished }: AddM
             </>
           )}
           <p className="review-meta">
+            {isFinals(newMatch) ? <span className="status-pill finals-pill">Finals</span> : null}
             <SurfaceBadge surface={newMatch.surface} />
             {newMatch.location ? <span>{newMatch.location}</span> : null}
             {newMatch.date ? <span>{newMatch.date}</span> : null}
             <WeatherBadges conditions={newMatch.conditions} tempC={newMatch.tempC} />
           </p>
           <p className="review-h2h">
-            {unfinished ? "H2H unchanged — counts once finished" : <>H2H becomes <PlayerComparison alan={record.alan} opponent={record.opponent} /></>}
+            {isFinals(newMatch) ? (
+              unfinished ? (
+                "Year-End Finals · champion crowned once finished"
+              ) : (
+                <>
+                  <span style={identityTextStyle(scoreline!.winner)}>{players[scoreline!.winner].displayName}</span> becomes the {finalsYear ? `${finalsYear} ` : ""}champion · regular-season H2H stays <PlayerComparison alan={record.alan} opponent={record.opponent} />
+                </>
+              )
+            ) : unfinished ? (
+              "H2H unchanged — counts once finished"
+            ) : (
+              <>H2H becomes <PlayerComparison alan={record.alan} opponent={record.opponent} /></>
+            )}
           </p>
         </div>
 
@@ -608,6 +627,29 @@ export function AddMatchSheet({ dataset, onClose, editMatch, onPublished }: AddM
               </button>
             ))}
           </div>
+        </div>
+
+        <div className="field">
+          <span className="field-label">Occasion</span>
+          <div className="segmented" role="radiogroup" aria-label="Occasion">
+            {(["regular", "finals"] as const).map((option, index) => (
+              <button
+                key={option}
+                type="button"
+                role="radio"
+                aria-checked={stage === option}
+                tabIndex={stage === option ? 0 : -1}
+                className={`segment ${stage === option ? "segment-active" : ""}`}
+                onClick={() => setStage(option)}
+                onKeyDown={(event) => moveRadioSelection(event, ["regular", "finals"] as const, index, setStage)}
+              >
+                {option === "regular" ? "Regular" : "Year-End Finals"}
+              </button>
+            ))}
+          </div>
+          {stage === "finals" ? (
+            <p className="field-hint">Crowns the season's champion. It stands apart from the regular-season H2H.</p>
+          ) : null}
         </div>
 
         <div className="field">

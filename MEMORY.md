@@ -77,6 +77,15 @@ stateless commit proxy for match publishing.
   winner-first scorelines stay explicitly winner-first. Never rewrite canonical player
   configuration or store derived/display colours in match data.
 
+- **The year-end finals stands apart; seasons are bounded by finals.** A finals is a normal
+  raw match marked `stage: "finals"`. It never counts toward the regular-season H2H, streaks,
+  splits or narrative; it crowns a derived champion. Seasons are derived from finals
+  boundaries by `seq`, not stored and not cut by calendar year. **Why:** Alan wants the
+  finals to be its own occasion, and next year's record to start fresh while past years stay
+  reviewable; `seq`-based boundaries keep the undated early matches in the right season.
+  **Boundary:** never store `champion`, `season` or season records; regular stats always go
+  through `regularMatches` (or a season selector built on it), never the raw match list.
+
 - **Grand Slam themes may adapt identity presentation.** The shared web identity mapping
   resolves theme display palettes with dataset colours as its fallback; all records, dots,
   text, forms and charts use that mapping. **Why:** switching themes should change the

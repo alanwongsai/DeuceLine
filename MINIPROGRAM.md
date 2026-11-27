@@ -145,7 +145,9 @@ const domain = require("../../lib/deuceline-domain.js");
 const { result } = await wx.cloud.callFunction({ name: "getDataset" });
 if (result.status !== 200) { /* show result.body.error + a Reload button */ }
 const dataset = domain.validateDataset(result.body.dataset);
-const stats = domain.deriveOverviewStats(dataset.matches);
+// The year-end finals stands apart: regular stats read regularMatches, the finals is read alone.
+const stats = domain.deriveOverviewStats(domain.regularMatches(dataset.matches));
+const finals = domain.deriveLatestFinals(dataset.matches); // { match, year, champion } | null
 
 // Publish: build input → appendMatch/replaceMatch + validateDataset locally for the review
 // step → callFunction("addMatch" | "updateMatch", { key, match[, id] }) → on 200 replace

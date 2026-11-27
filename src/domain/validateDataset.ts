@@ -1,4 +1,4 @@
-import { DeucelineDataset, PlayerKey, PointScore, SetScore, SURFACES, WEATHER_TAGS } from "./schema";
+import { DeucelineDataset, MATCH_STAGES, PlayerKey, PointScore, SetScore, SURFACES, WEATHER_TAGS } from "./schema";
 import { deriveSetWinner } from "./deriveStats";
 
 export class DatasetValidationError extends Error {
@@ -128,6 +128,11 @@ function validateMatches(matches: unknown[], issues: string[]) {
     // status is optional; when present it must be exactly "unfinished".
     if (match.status !== undefined && match.status !== "unfinished") {
       issues.push(`${label} status must be "unfinished" when present.`);
+    }
+
+    // stage is optional; when present it must be a known occasion ("finals").
+    if (match.stage !== undefined && !MATCH_STAGES.includes(match.stage as never)) {
+      issues.push(`${label} stage must be "finals" when present.`);
     }
 
     validateFidelity(match, label, issues);
@@ -331,7 +336,7 @@ function validateKnownKeys(value: Record<string, unknown>, label: string, allowe
 }
 
 function matchKeys(match: Record<string, unknown>): string[] {
-  const baseKeys = ["id", "seq", "date", "surface", "location", "conditions", "tempC", "notes", "status", "fidelity"];
+  const baseKeys = ["id", "seq", "date", "surface", "location", "conditions", "tempC", "notes", "status", "stage", "fidelity"];
   if (match.fidelity === "sets") return [...baseKeys, "sets", "matchTiebreak"];
   if (match.fidelity === "matchScore") return [...baseKeys, "matchScore"];
   return [...baseKeys, "sets", "matchTiebreak", "matchScore"];

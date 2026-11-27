@@ -1,6 +1,7 @@
 import { identityColor, identityTextStyle } from "./identityStyle";
 import { formatNeutralScoreline, formatWinnerScoreline, isUnfinished } from "../domain/deriveStats";
 import { Match, Player, PlayerKey } from "../domain/schema";
+import { isFinals } from "../domain/seasons";
 import { SurfaceBadge } from "./SurfaceBadge";
 import { PlayerComparison } from "./PlayerComparison";
 
@@ -21,9 +22,9 @@ export function MatchCard({ match, players, onOpen }: MatchCardProps) {
   return (
     <button
       type="button"
-      className="match-card"
+      className={`match-card${isFinals(match) ? " match-card-finals" : ""}`}
       onClick={onOpen}
-      aria-label={`${match.date ? formatDate(match.date) : `Match ${match.seq}, date unknown`}. ${winner.displayName} won ${scoreline.score} on ${match.surface}, ${match.location ?? "location unknown"}. ${match.fidelity === "sets" ? "Full set scores" : "Score summary"}. Open match detail`}
+      aria-label={`${match.date ? formatDate(match.date) : `Match ${match.seq}, date unknown`}. ${winner.displayName} won ${scoreline.score}${isFinals(match) ? " in the Year-End Finals" : ""} on ${match.surface}, ${match.location ?? "location unknown"}. ${match.fidelity === "sets" ? "Full set scores" : "Score summary"}. Open match detail`}
     >
       <div className="match-card-stripe" aria-hidden="true" style={{ background: identityColor(scoreline.winner) }} />
       <div className="match-card-body">
@@ -33,6 +34,7 @@ export function MatchCard({ match, players, onOpen }: MatchCardProps) {
           ) : (
             <span className="match-seq">Match {match.seq} · Date unknown</span>
           )}
+          {isFinals(match) ? <span className="status-pill finals-pill">Finals</span> : null}
           <SurfaceBadge surface={match.surface} />
         </div>
         <h2>
@@ -69,7 +71,7 @@ function UnfinishedCard({ match, players, onOpen }: MatchCardProps) {
       type="button"
       className="match-card match-card-unfinished"
       onClick={onOpen}
-      aria-label={`${match.date ? formatDate(match.date) : `Match ${match.seq}, date unknown`}. In progress, ${players.alan.displayName} ${neutral.alan}, ${players.opponent.displayName} ${neutral.opponent}, on ${match.surface}, ${match.location ?? "location unknown"}. ${match.fidelity === "sets" ? "Full set scores" : "Score summary"}. Open match detail`}
+      aria-label={`${match.date ? formatDate(match.date) : `Match ${match.seq}, date unknown`}. ${isFinals(match) ? "Year-End Finals in progress" : "In progress"}, ${players.alan.displayName} ${neutral.alan}, ${players.opponent.displayName} ${neutral.opponent}, on ${match.surface}, ${match.location ?? "location unknown"}. ${match.fidelity === "sets" ? "Full set scores" : "Score summary"}. Open match detail`}
     >
       <div className="match-card-stripe" aria-hidden="true" style={{ background: splitStripe }} />
       <div className="match-card-body">
@@ -80,6 +82,7 @@ function UnfinishedCard({ match, players, onOpen }: MatchCardProps) {
             <span className="match-seq">Match {match.seq} · Date unknown</span>
           )}
           <span className="status-pill">In progress</span>
+          {isFinals(match) ? <span className="status-pill finals-pill">Finals</span> : null}
           <SurfaceBadge surface={match.surface} />
         </div>
         <h2>

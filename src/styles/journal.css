@@ -47,6 +47,15 @@ button:focus-visible, input:focus-visible, select:focus-visible, textarea:focus-
 .journal-handnote p > span { display: block; }
 .journal-handnote p > span + span { margin-top: 10px; font: 12px/1.5 ui-sans-serif,system-ui,sans-serif; color: var(--muted); letter-spacing: 0; }
 .nowrap { white-space: nowrap; }
+/* Year-End Finals: crowned apart from the regular-season H2H, in the champion's identity colour. */
+.journal-finals { display: grid; grid-template-columns: 38px 1fr 16px; align-items: center; gap: 14px; width: 100%; margin-top: 14px; padding: 16px 16px 16px 18px; border: 1px solid var(--rim); border-radius: 22px; color: var(--ink); background: linear-gradient(130deg,var(--content),var(--glass-low)); box-shadow: inset 4px 0 0 var(--champion,var(--line)),inset 0 1px 0 var(--rim),0 6px 20px var(--shadow); text-align: left; }
+.journal-finals-pending { box-shadow: inset 4px 0 0 transparent,inset 0 1px 0 var(--rim),0 6px 20px var(--shadow); background-image: linear-gradient(180deg,var(--player-alan) 0 50%,var(--player-opponent) 50% 100%),linear-gradient(130deg,var(--content),var(--glass-low)); background-size: 4px 100%,100% 100%; background-repeat: no-repeat; }
+.journal-finals-trophy { width: 38px; height: 38px; color: var(--champion,var(--muted)); }
+.journal-finals-copy { min-width: 0; }
+.journal-finals-kicker { display: block; color: var(--muted); font-size: 9px; font-weight: 700; letter-spacing: .16em; text-transform: uppercase; }
+.journal-finals-copy > strong { display: block; margin: 6px 0 4px; font: 22px/1.2 Georgia,serif; font-weight: 400; letter-spacing: -.03em; }
+.journal-finals-copy > small { display: block; color: var(--muted); font-size: 12px; font-variant-numeric: tabular-nums; }
+.finals-pill { color: var(--ink); box-shadow: inset 0 0 0 1px var(--ink); }
 .journal-ledger > header { display: flex; align-items: baseline; justify-content: space-between; gap: 10px; margin-bottom: 13px; }
 .journal-ledger > header strong,.journal-section-title { margin: 0 0 13px; font: 21px Georgia,serif; letter-spacing: -.025em; }
 .journal-ledger > header strong { margin: 0; }

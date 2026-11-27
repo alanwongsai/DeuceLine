@@ -112,6 +112,23 @@ describe("appendMatch — match tiebreak", () => {
   });
 });
 
+describe("appendMatch — stage", () => {
+  it("emits stage right after seq for the finals and omits it for a regular match", () => {
+    const finals = appendMatch(baseDataset(), {
+      date: "2026-11-29",
+      surface: "astro",
+      stage: "finals",
+      fidelity: "matchScore",
+      matchScore: { alan: 2, opponent: 1 },
+    });
+    expect(Object.keys(finals.matches[1]).slice(0, 4)).toEqual(["id", "seq", "stage", "date"]);
+    expect(() => validateDataset(finals)).not.toThrow();
+
+    const regular = appendMatch(baseDataset(), { surface: "astro", fidelity: "matchScore", matchScore: { alan: 2, opponent: 1 } });
+    expect(regular.matches[1]).not.toHaveProperty("stage");
+  });
+});
+
 describe("appendMatch — status", () => {
   it("emits status when unfinished and omits it otherwise", () => {
     const unfinished = appendMatch(baseDataset(), {

@@ -212,6 +212,17 @@ streaks, deciders, H2H and surface splits until it is completed. `deriveMatchRes
 still appears in the Matches list. Completing it = editing the same match to drop `status`
 (see Data Update Flow).
 
+A match may also carry `stage: "finals"` (raw input, orthogonal to `fidelity` and `status`):
+the **year-end finals**. It stands apart from the regular-season record — every regular stat
+(H2H, set/decider record, streaks, splits, timeline, cadence, narrative, match context) is
+derived from `regularMatches(matches)` in `src/domain/seasons.ts`, never from the raw list.
+The finals is read on its own through `deriveLatestFinals` / `deriveFinalsOutcome`: the
+champion is its derived winner (null while unfinished) and the season label is its date's
+year. No champion or season is ever stored. The Overview shows a finals card beside the
+regular-season H2H; the Matches archive and match detail label it "Finals". Seasons are meant
+to be bounded by finals (a season = the matches after one finals up to and including the
+next); the season switcher is a planned follow-up (see [PROJECT_PLAN.md](PROJECT_PLAN.md)).
+
 ## Dataset Validation Strategy
 
 `src/domain/validateDataset.ts` checks:
@@ -226,6 +237,7 @@ still appears in the Matches list. Completing it = editing the same match to dro
 - supported surfaces
 - a valid `fidelity` ("sets" or "matchScore")
 - an optional `status`, which must be exactly `"unfinished"` when present
+- an optional `stage`, which must be exactly `"finals"` when present
 - for "sets": non-empty, non-negative set scores, no tied set; no tied match score **unless
   the match is unfinished** (a suspended match may be level, e.g. 1–1)
 - for "sets", tennis scoring (since v0.12.0): every set is 6-0…6-4, 7-5 or 7-6, except the

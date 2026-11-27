@@ -88,6 +88,23 @@ describe("handleAddMatch", () => {
     expect(committed.matches.slice(0, 2)).toEqual(baseDataset().matches);
   });
 
+  it("publishes a year-end finals with its stage kept and named in the commit", async () => {
+    const { store, writes } = memoryStore();
+    const result = await handleAddMatch(store, { match: { ...newMatch, stage: "finals" } });
+
+    expect(result.status).toBe(200);
+    expect(writes[0].message).toBe("Add match 3 (finals): grass on 2026-09-20");
+    const committed = JSON.parse(writes[0].serialized) as DeucelineDataset;
+    expect(committed.matches[2]).toMatchObject({ id: "match-3", seq: 3, stage: "finals" });
+  });
+
+  it("rejects an unknown stage", async () => {
+    const { store, writes } = memoryStore();
+    const result = await handleAddMatch(store, { match: { ...newMatch, stage: "semis" } });
+    expect(result.status).toBe(422);
+    expect(writes).toHaveLength(0);
+  });
+
   it("rejects a malformed body without touching the store", async () => {
     const { store, writes } = memoryStore();
     expect((await handleAddMatch(store, null)).status).toBe(400);
