@@ -222,7 +222,7 @@ and the lean's other factors — reads the full list, finals included; the UI ma
 with a trophy (`src/components/Trophy.tsx`) in the champion's identity colour.
 The finals is read on its own through `deriveLatestFinals` / `deriveFinalsOutcome`: the
 champion is its derived winner (null while unfinished) and the season label is its date's
-year. No champion or season is ever stored. The Overview shows a finals card beside the
+year. No champion or season is ever stored. The Overview shows a finals card above the
 regular-season H2H; the Matches archive and match detail label it "Finals". Seasons are meant
 to be bounded by finals (a season = the matches after one finals up to and including the
 next); the season switcher is a planned follow-up (see [PROJECT_PLAN.md](PROJECT_PLAN.md)).

@@ -62,6 +62,9 @@ export function OverviewPage({ dataset, onUpdateMatch, onShowMatches }: Overview
 
       <section className="journal-page" aria-label="Rivalry journal overview">
         <div className="journal-main">
+        {/* The champion leads the page, above the regular-season head-to-head, so the
+            finals reads as its own occasion rather than a re-ordering of the season. */}
+        {finals ? <FinalsCard outcome={finals} players={players} onOpen={() => setSelectedMatch(finals.match)} /> : null}
         <button
           className="journal-rivalry"
           type="button"
@@ -83,7 +86,6 @@ export function OverviewPage({ dataset, onUpdateMatch, onShowMatches }: Overview
           <span className="journal-rivalry-action">Open rivalry story <img src="./assets/icons/chevron-right.svg" alt="" aria-hidden="true" /></span>
         </button>
 
-        {finals ? <FinalsCard outcome={finals} players={players} onOpen={() => setSelectedMatch(finals.match)} /> : null}
 
         <div className="journal-handnote">
           <span className="eyebrow">From the sidelines</span>

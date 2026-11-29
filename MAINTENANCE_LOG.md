@@ -57,6 +57,12 @@
 
 ## Log
 
+### v0.15.4 — 2026-11-29
+- Overview: the finals champion card now leads the page, above the regular-season H2H card
+  (Alan's call), so the finals reads as its own occasion rather than a re-ordering of the
+  season. Spacing adjusted for its new first position.
+- Typecheck, tests (144), build and build:core pass; first screen checked at 375px.
+
 ### v0.15.3 — 2026-11-29
 - Overview finals card shows the date in its kicker ("2026 Year-End Finals · 29 Nov"), so a
   screenshot of the first screen shows when the finals was played; the accessible label reads

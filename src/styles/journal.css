@@ -150,3 +150,4 @@ body::before { z-index: 0; }
 .journal-chapter-eyebrow .finals-trophy-mark { width: 14px; height: 14px; margin: 0 6px 0 0; vertical-align: -3px; }
 .sheet-form-trophy { position: absolute; top: -5px; right: -5px; width: 15px; height: 15px; padding: 1px; border-radius: 50%; color: var(--champion,var(--ink)); background: var(--content); box-shadow: 0 0 0 1px var(--rim); pointer-events: none; }
 .finals-trophy-mark.finals-trophy-lead { margin: 0 .35em 0 0; }
+.journal-main > .journal-finals:first-child { margin: 0 0 14px; }
