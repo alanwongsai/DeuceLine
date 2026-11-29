@@ -216,13 +216,17 @@ export function OverviewPage({ dataset, onUpdateMatch, onShowMatches }: Overview
 function FinalsCard({ outcome, players, onOpen }: { outcome: FinalsOutcome; players: DeucelineDataset["rivalry"]["players"]; onOpen: () => void }) {
   const { match, champion, year } = outcome;
   const title = `${year ? `${year} ` : ""}Year-End Finals`;
+  // The date sits on the card so a screenshot of the first screen shows when it was
+  // played; the year already leads the kicker, so it is dropped from the date.
+  const kicker = match.date ? `${title} · ${dayMonth(match.date)}` : title;
+  const spoken = match.date ? `${title}, ${shortDate(match.date)}` : title;
   if (!champion) {
     const score = formatNeutralScoreline(match);
     return (
-      <button type="button" className="journal-finals journal-finals-pending" onClick={onOpen} aria-label={`${title} in progress. ${players.alan.displayName} ${score.alan}, ${players.opponent.displayName} ${score.opponent}. Open details`}>
+      <button type="button" className="journal-finals journal-finals-pending" onClick={onOpen} aria-label={`${spoken} in progress. ${players.alan.displayName} ${score.alan}, ${players.opponent.displayName} ${score.opponent}. Open details`}>
         <TrophyIcon />
         <span className="journal-finals-copy">
-          <span className="journal-finals-kicker">{title}</span>
+          <span className="journal-finals-kicker">{kicker}</span>
           <strong>Title on the line</strong>
           <small><span style={identityTextStyle("alan")}>{players.alan.displayName} {score.alan}</span> — <span style={identityTextStyle("opponent")}>{score.opponent} {players.opponent.displayName}</span>{score.setScores ? ` · ${score.setScores.join(", ")}` : ""}</small>
         </span>
@@ -232,10 +236,10 @@ function FinalsCard({ outcome, players, onOpen }: { outcome: FinalsOutcome; play
   }
   const score = formatWinnerScoreline(match);
   return (
-    <button type="button" className="journal-finals" style={{ ["--champion" as string]: identityColor(champion) }} onClick={onOpen} aria-label={`${title}: ${players[champion].displayName} is champion, winning ${score.score}. Open details`}>
+    <button type="button" className="journal-finals" style={{ ["--champion" as string]: identityColor(champion) }} onClick={onOpen} aria-label={`${spoken}: ${players[champion].displayName} is champion, winning ${score.score}. Open details`}>
       <TrophyIcon />
       <span className="journal-finals-copy">
-        <span className="journal-finals-kicker">{title}</span>
+        <span className="journal-finals-kicker">{kicker}</span>
         <strong><span style={identityTextStyle(champion)}>{players[champion].displayName}</span> · Champion</strong>
         <small>Won {score.score}{score.setScores ? ` · ${score.setScores.join(", ")}` : ""}</small>
       </span>
@@ -343,6 +347,10 @@ type ChapterProps = {
   players: DeucelineDataset["rivalry"]["players"];
   onOpen: () => void;
 };
+
+function dayMonth(value: string): string {
+  return new Intl.DateTimeFormat("en-GB", { day: "2-digit", month: "short" }).format(new Date(`${value}T12:00:00`));
+}
 
 function shortDate(value: string): string {
   return new Intl.DateTimeFormat("en-GB", { day: "2-digit", month: "short", year: "numeric" }).format(new Date(`${value}T12:00:00`));

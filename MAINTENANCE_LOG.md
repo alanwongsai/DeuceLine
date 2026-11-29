@@ -57,6 +57,12 @@
 
 ## Log
 
+### v0.15.3 — 2026-11-29
+- Overview finals card shows the date in its kicker ("2026 Year-End Finals · 29 Nov"), so a
+  screenshot of the first screen shows when the finals was played; the accessible label reads
+  the full date. Fits one line at 375px.
+- Typecheck, tests (144), build and build:core pass; checked at 375px in the dev preview.
+
 ### v0.15.2 — 2026-11-29
 - Analyses now include the finals; the head-to-head stays regular-season (Alan's call after
   the 2026 finals). Overview keeps 10–7 / 59% on the H2H card, while the ledger, Form,
