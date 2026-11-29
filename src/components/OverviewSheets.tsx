@@ -15,6 +15,8 @@ import { deriveNextMatchLean, LeanFactor } from "../domain/narrative";
 import { DeucelineDataset, Match, OverviewStats, PlayerKey, Surface, SURFACES } from "../domain/schema";
 import { LeadSparkline } from "./LeadSparkline";
 import { DetailRow, StatDetailSheet } from "./StatDetailSheet";
+import { TrophyIcon } from "./Trophy";
+import { isFinals } from "../domain/seasons";
 
 export type OverviewSheetState =
   | { kind: "story" | "setRecord" | "deciders" | "conversion" | "streak" | "form" | "timeline" | "surfaces" }
@@ -22,8 +24,12 @@ export type OverviewSheetState =
 
 type OverviewSheetsProps = {
   sheet: OverviewSheetState;
+  // The whole dataset: every analysis sheet includes the finals.
   dataset: DeucelineDataset;
   stats: OverviewStats;
+  // The regular-season head-to-head, for the rivalry-story sheet only.
+  h2hStats: OverviewStats;
+  regularMatches: Match[];
   onChange: (sheet: OverviewSheetState) => void;
   onSelectMatch: (match: Match) => void;
   onClose: () => void;
@@ -38,14 +44,13 @@ const surfaceLabels: Record<Surface, string> = {
 
 type Metric = "match" | "sets" | "rate";
 
-export function OverviewSheets({ sheet, dataset, stats, onChange, onSelectMatch, onClose }: OverviewSheetsProps) {
+export function OverviewSheets({ sheet, dataset, stats, h2hStats, regularMatches, onChange, onSelectMatch, onClose }: OverviewSheetsProps) {
   const players = dataset.rivalry.players;
   const names = { alan: players.alan.displayName, opponent: players.opponent.displayName };
   const surfaces = [...SURFACES].sort((a, b) => stats.surfaceSplit[b].played - stats.surfaceSplit[a].played);
   const games = deriveGamesTally(dataset.matches);
   const distribution = deriveScorelineDistribution(dataset.matches);
   const conversion = deriveFirstSetConversion(dataset.matches);
-  const extremes = maxLead(stats.timeline);
   const cadence = deriveCadence(dataset.matches, new Date());
   const winRate = formatPercentagePair(stats.matchRecord.alan, stats.matchRecord.opponent);
   const recent = stats.recentForm.reduce(
@@ -66,9 +71,9 @@ export function OverviewSheets({ sheet, dataset, stats, onChange, onSelectMatch,
         }
       : undefined;
   };
-  const metricRows = (metric: Metric): DetailRow[] =>
+  const metricRows = (metric: Metric, source: OverviewStats = stats): DetailRow[] =>
     surfaces.map((surface) => {
-      const row = stats.surfaceSplit[surface];
+      const row = source.surfaceSplit[surface];
       const alan = metric === "sets" ? row.setsAlan : row.alan;
       const opponent = metric === "sets" ? row.setsOpponent : row.opponent;
       const sample = row.played;
@@ -118,9 +123,10 @@ export function OverviewSheets({ sheet, dataset, stats, onChange, onSelectMatch,
               key={item.matchId}
               style={{ background: identityColor(item.winner) }}
               onClick={() => onSelectMatch(item.match)}
-              aria-label={`${players[item.winner].displayName} won match ${item.match.seq}. Open match detail`}
+              aria-label={`${players[item.winner].displayName} won match ${item.match.seq}${isFinals(item.match) ? ", the Year-End Finals" : ""}. Open match detail`}
             >
               {players[item.winner].abbr}
+              {isFinals(item.match) ? <TrophyIcon className="sheet-form-trophy" champion={item.winner} /> : null}
             </button>
           )) : <em>No finished matches</em>}
         </div>
@@ -210,10 +216,12 @@ export function OverviewSheets({ sheet, dataset, stats, onChange, onSelectMatch,
         return {
           key: match.id,
           label: `Comeback · M${match.seq}`,
+          badge: isFinals(match) ? <TrophyIcon className="finals-trophy-mark finals-trophy-lead" champion={winner.winner} /> : undefined,
           meta: match.date ? shortDate(match.date) : undefined,
-          value: `${players[winner.winner].displayName} · ${winner.setScores?.join(" ") ?? winner.score}`,
+          // Wrap only between sets, never inside a "7-6 (8-6)" or "[10-8]".
+          value: <>{players[winner.winner].displayName} · {winner.setScores ? winner.setScores.map((set, index) => <span key={index}>{index ? " " : ""}<span className="nowrap">{set}</span></span>) : winner.score}</>,
           onClick: () => onSelectMatch(match),
-          ariaLabel: `${players[winner.winner].displayName} came back from a set down in match ${match.seq}. Open match detail`,
+          ariaLabel: `${players[winner.winner].displayName} came back from a set down in match ${match.seq}${isFinals(match) ? ", the Year-End Finals" : ""}. Open match detail`,
         };
       }),
     ];
@@ -305,9 +313,10 @@ export function OverviewSheets({ sheet, dataset, stats, onChange, onSelectMatch,
               key={item.matchId}
               style={{ background: identityColor(item.winner) }}
               onClick={() => onSelectMatch(item.match)}
-              aria-label={`${players[item.winner].displayName} won match ${item.match.seq}. Open match detail`}
+              aria-label={`${players[item.winner].displayName} won match ${item.match.seq}${isFinals(item.match) ? ", the Year-End Finals" : ""}. Open match detail`}
             >
               {players[item.winner].abbr}
+              {isFinals(item.match) ? <TrophyIcon className="sheet-form-trophy" champion={item.winner} /> : null}
             </button>
           )) : <em>No matches</em>}
         </div>
@@ -327,18 +336,23 @@ export function OverviewSheets({ sheet, dataset, stats, onChange, onSelectMatch,
     return <StatDetailSheet titleId="statDetailTitle" eyebrow="All courts" title="Surface tally" rows={rows} note="Surface records use finished matches only. Tap a court for set, rate, decider, run and recent-form detail." onClose={onClose} />;
   }
 
-  const lead = stats.matchRecord.alan - stats.matchRecord.opponent;
+  // The rivalry story is the regular-season head-to-head (the H2H card's own
+  // sheet); the timeline is an analysis and includes the finals.
+  const isStory = sheet.kind === "story";
+  const source = isStory ? h2hStats : stats;
+  const extremes = maxLead(source.timeline);
+  const lead = source.matchRecord.alan - source.matchRecord.opponent;
   return (
     <StatDetailSheet
       titleId="statDetailTitle"
-      eyebrow={sheet.kind === "timeline" ? "Match order" : "Rivalry story"}
-      title={sheet.kind === "timeline" ? "Timeline" : "Match record"}
-      rows={metricRows("match")}
-      note={`Dates are recorded for ${stats.coverage.datedMatches} of ${stats.coverage.finishedMatches} finished matches; the curve therefore uses match order.`}
+      eyebrow={isStory ? "Rivalry story · Regular season" : "Match order"}
+      title={isStory ? "Match record" : "Timeline"}
+      rows={metricRows("match", source)}
+      note={`Dates are recorded for ${source.coverage.datedMatches} of ${source.coverage.finishedMatches} finished matches; the curve therefore uses match order.${isStory && regularMatches.length < dataset.matches.length ? " The Year-End Finals stands apart from this record." : ""}`}
       onClose={onClose}
     >
-      {sheet.kind === "story" ? <LeanSummary dataset={dataset} /> : null}
-      <LeadSparkline timeline={stats.timeline} matches={dataset.matches} players={players} ariaLabel="Cumulative match lead across the rivalry" />
+      {isStory ? <LeanSummary dataset={dataset} /> : null}
+      <LeadSparkline timeline={source.timeline} matches={isStory ? regularMatches : dataset.matches} players={players} ariaLabel="Cumulative match lead across the rivalry" />
       <SheetFacts facts={[
         ["Current gap", lead === 0 ? "Level" : `${Math.abs(lead)} · ${lead > 0 ? names.alan : names.opponent}`],
         [`${names.alan} max lead`, extremes.alan ? `+${extremes.alan.lead} · M${extremes.alan.seq}` : "Never led"],

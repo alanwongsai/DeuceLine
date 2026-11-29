@@ -16,6 +16,7 @@ import { Modal } from "./Modal";
 import { LeadSparkline } from "./LeadSparkline";
 import { PlayerComparison } from "./PlayerComparison";
 import { SurfaceBadge } from "./SurfaceBadge";
+import { FinalsPill } from "./Trophy";
 import { WeatherBadges } from "./weather";
 
 type MatchDetailProps = {
@@ -158,7 +159,7 @@ function UnfinishedDetail({
     >
       <div className="detail-meta">
         <span className="status-pill">In progress</span>
-        {isFinals(match) ? <span className="status-pill finals-pill">Finals</span> : null}
+        {isFinals(match) ? <FinalsPill champion={null} /> : null}
         <SurfaceBadge surface={match.surface} />
         <span>{match.location ?? "Location unknown"}</span>
         <span className={`fidelity-label ${match.fidelity === "sets" ? "fidelity-detailed" : "fidelity-summary"}`}>
@@ -226,7 +227,7 @@ function FinalsDetail({
       onClose={onClose}
     >
       <div className="detail-meta">
-        <span className="status-pill finals-pill">Finals</span>
+        <FinalsPill champion={scoreline.winner} />
         <SurfaceBadge surface={match.surface} />
         <span>{match.location ?? "Location unknown"}</span>
         <span className={`fidelity-label ${match.fidelity === "sets" ? "fidelity-detailed" : "fidelity-summary"}`}>

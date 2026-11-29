@@ -237,8 +237,13 @@ a new season starts after each finals so next year's record begins at 0–0 whil
 stay reviewable.
 
 - Raw `stage: "finals"` on a match (schema, validation, publish core, add/update form
-  "Occasion" switch); finals excluded from every regular-season stat; Overview finals card;
+  "Occasion" switch); finals excluded from the regular-season H2H; Overview finals card;
   "Finals" labels in Matches, detail and review. — done (v0.15.0)
+- After the 2026 finals: the sidelines note and finals detail tell the finals story; every
+  analysis (ledger, form, surfaces, timeline, lean) includes the finals, while the H2H stays
+  regular-season; trophy marks the finals in lists and sheets. — done (v0.15.1, v0.15.2)
+- The 2026 season may still get extra matches after the finals; the season split must not
+  assume a finals is a hard end. Season split deferred to mid-December 2026.
 - Seasons derived from finals boundaries (no stored season field — the six undated early
   matches belong by `seq`): season switcher on Overview (current season by default, with
   past seasons and All-time), season grouping/filter on Matches, and a new-season empty

@@ -189,7 +189,9 @@ h2 {
 }
 
 .detail-sheet-list .surface-row {
-  grid-template-columns: minmax(0, 1fr) auto;
+  /* The label never narrows below its longest word; a long value wraps instead
+     of overlapping it. */
+  grid-template-columns: minmax(min-content, 1fr) auto;
   grid-template-areas:
     "label value"
     "track track";
@@ -210,6 +212,7 @@ h2 {
 .detail-sheet-list .surface-row > strong {
   grid-area: value;
   align-self: start;
+  text-align: right;
 }
 
 button.surface-row {

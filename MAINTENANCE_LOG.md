@@ -57,6 +57,25 @@
 
 ## Log
 
+### v0.15.2 — 2026-11-29
+- Analyses now include the finals; the head-to-head stays regular-season (Alan's call after
+  the 2026 finals). Overview keeps 10–7 / 59% on the H2H card, while the ledger, Form,
+  Surfaces, Timeline, coverage and their sheets read every finished match: set record 24–22,
+  deciders 7–5, set 1 → win Alan 6/8, current run Andy 2, Clay 4, span to 29 Nov. The
+  rivalry-story sheet (lead chart, gaps) stays regular-season and notes the finals stands apart.
+- `deriveNextMatchLean`: form, court and super-tiebreak factors include the finals; the
+  head-to-head factor stays regular-season. `deriveRivalryNote` takes the full list and keeps
+  its story/standing regular-season internally.
+- Trophy marks in the champion's colour (`src/components/Trophy.tsx`): the "Finals" pill
+  (Matches cards, detail), the latest-chapter eyebrow and chapter row, the comeback row in the
+  Set 1 → win sheet, and the finals dot in Form / surface form.
+- Fix: detail-sheet rows could overlap a long value onto its label (exposed by the finals'
+  "6-7 (6-8) 6-3 6-4"); the label column now keeps its longest word and comeback scores wrap
+  only between sets.
+- Docs: MEMORY (finals decision boundary revised), ENGINE, PROJECT_PLAN (Phase 13).
+- Tests: 2 new narrative cases (144 total). Typecheck, tests, build, build:core pass; checked at
+  375px in the dev preview with the live dataset.
+
 ### v0.15.1 — 2026-11-29
 - Post-finals presentation fixes after the 2026 finals (match 18, Andy 6-7(6) 6-3 6-4). The
   regular-season record stays apart (10–7 unchanged); only the wording around the finals moves.

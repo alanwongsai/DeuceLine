@@ -77,14 +77,21 @@ stateless commit proxy for match publishing.
   winner-first scorelines stay explicitly winner-first. Never rewrite canonical player
   configuration or store derived/display colours in match data.
 
-- **The year-end finals stands apart; seasons are bounded by finals.** A finals is a normal
-  raw match marked `stage: "finals"`. It never counts toward the regular-season H2H, streaks,
-  splits or narrative; it crowns a derived champion. Seasons are derived from finals
-  boundaries by `seq`, not stored and not cut by calendar year. **Why:** Alan wants the
-  finals to be its own occasion, and next year's record to start fresh while past years stay
-  reviewable; `seq`-based boundaries keep the undated early matches in the right season.
-  **Boundary:** never store `champion`, `season` or season records; regular stats always go
-  through `regularMatches` (or a season selector built on it), never the raw match list.
+- **The finals stands apart from the head-to-head, not from the analysis; seasons are
+  bounded by finals.** A finals is a normal raw match marked `stage: "finals"`. It never
+  counts toward the regular-season head-to-head — the H2H score, its win rate, the rivalry
+  story sheet and its lead chart, the lean's head-to-head factor, and a regular match's
+  "Rivalry impact" — and it crowns a derived champion on its own card. Every analysis (set
+  record, deciders, set 1 → win, current run, form, surfaces, timeline, the other lean
+  factors, coverage) reads all finished matches, finals included, with the finals marked by
+  a trophy in the champion's colour. Seasons are derived from finals boundaries by `seq`, not
+  stored and not cut by calendar year. **Why:** Alan (2026-11-27) wants the finals to be its
+  own occasion and next year's record to start fresh; after the 2026 finals (2026-11-29) he
+  decided the analyses must reflect it — as real tennis stats include a tour finals — while
+  the H2H stays 10–7 regular-season. `seq`-based boundaries keep the undated early matches in
+  the right season. **Boundary:** never store `champion`, `season` or season records; the
+  H2H always goes through `regularMatches`; analyses take the full list (or, once seasons
+  exist, the season's full list including its finals).
 
 - **Grand Slam themes may adapt identity presentation.** The shared web identity mapping
   resolves theme display palettes with dataset colours as its fallback; all records, dots,

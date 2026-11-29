@@ -143,3 +143,10 @@ body::before { z-index: 0; }
 .journal-chapter-copy > .journal-set-scores { order: 3; }
 .journal-chapter-copy > em { order: 4; }
 .journal-chapter-eyebrow { margin-top: 0; }
+/* Finals trophy mark beside labels, pills and chapter lines; champion identity colour. */
+.finals-pill { display: inline-flex; align-items: center; gap: 4px; }
+.finals-trophy-mark { display: inline-block; width: 1.15em; height: 1.15em; margin: 0 .3em; vertical-align: -.2em; color: var(--champion,currentColor); flex: none; }
+.finals-pill .finals-trophy-mark { margin: 0; }
+.journal-chapter-eyebrow .finals-trophy-mark { width: 14px; height: 14px; margin: 0 6px 0 0; vertical-align: -3px; }
+.sheet-form-trophy { position: absolute; top: -5px; right: -5px; width: 15px; height: 15px; padding: 1px; border-radius: 50%; color: var(--champion,var(--ink)); background: var(--content); box-shadow: 0 0 0 1px var(--rim); pointer-events: none; }
+.finals-trophy-mark.finals-trophy-lead { margin: 0 .35em 0 0; }

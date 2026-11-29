@@ -9,6 +9,8 @@ export type DetailRow = {
   identity?: PlayerKey;
   surface?: Surface;
   label: string;
+  // Optional mark before the label (e.g. the finals trophy).
+  badge?: ReactNode;
   meta?: string;
   value: ReactNode;
   bar?: { leftPct: number; rightPct: number; leftColor: string; rightColor: string };
@@ -36,7 +38,7 @@ export function StatDetailSheet({ titleId, eyebrow, title, rows, children, note,
           const content = (
             <>
             <span>
-              {row.surface ? <SurfaceBadge surface={row.surface} /> : row.label}
+              {row.badge ? <span className="nowrap">{row.badge}{row.label}</span> : row.surface ? <SurfaceBadge surface={row.surface} /> : row.label}
               {row.meta ? <em className="surface-count"> · {row.meta}</em> : null}
             </span>
             <span className="surface-track surface-h2h">

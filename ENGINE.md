@@ -213,9 +213,13 @@ still appears in the Matches list. Completing it = editing the same match to dro
 (see Data Update Flow).
 
 A match may also carry `stage: "finals"` (raw input, orthogonal to `fidelity` and `status`):
-the **year-end finals**. It stands apart from the regular-season record — every regular stat
-(H2H, set/decider record, streaks, splits, timeline, cadence, narrative, match context) is
-derived from `regularMatches(matches)` in `src/domain/seasons.ts`, never from the raw list.
+the **year-end finals**. It stands apart from the regular-season **head-to-head** only: the
+H2H score and win rate, the rivalry-story sheet and its lead chart, the lean's head-to-head
+factor, the sidelines note's story/standing, and a regular match's "Rivalry impact" (match
+context) derive from `regularMatches(matches)` in `src/domain/seasons.ts`. Every analysis —
+set/decider record, set 1 → win, streaks, form, surface splits, timeline, cadence, coverage,
+and the lean's other factors — reads the full list, finals included; the UI marks the finals
+with a trophy (`src/components/Trophy.tsx`) in the champion's identity colour.
 The finals is read on its own through `deriveLatestFinals` / `deriveFinalsOutcome`: the
 champion is its derived winner (null while unfinished) and the season label is its date's
 year. No champion or season is ever stored. The Overview shows a finals card beside the

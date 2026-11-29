@@ -140,3 +140,24 @@ describe("deriveFinalsNote / deriveFinalsStory", () => {
     expect(deriveFinalsStory(matches, finals, names)[1]).toContain("2–1");
   });
 });
+
+describe("finals in the analysis", () => {
+  const finals = sets(4, [
+    { alan: 7, opponent: 6, tiebreak: { alan: 8, opponent: 6 } },
+    { alan: 3, opponent: 6 },
+    { alan: 4, opponent: 6 },
+  ], { stage: "finals", surface: "clay" });
+
+  it("weighs the finals in form and court, but keeps the head-to-head factor regular-season", () => {
+    const lean = deriveNextMatchLean([alanWin(1), andyWin(2), alanWin(3), finals])!;
+    const factor = (key: string) => lean.factors.find((item) => item.key === key)!.record;
+    expect(factor("headToHead")).toEqual({ alan: 2, opponent: 1 });
+    expect(factor("recentForm")).toEqual({ alan: 2, opponent: 2 });
+    expect(lean.surface).toBe("clay");
+  });
+
+  it("keeps the regular note's story and standing regular-season after a later match", () => {
+    const note = deriveRivalryNote([alanWin(1), andyWin(2), alanWin(3), finals, alanWin(5)], names);
+    expect(note[1]).toContain("3–1");
+  });
+});

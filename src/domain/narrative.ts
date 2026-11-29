@@ -54,8 +54,11 @@ const EDGE = 0.25;
 const emptyRecord = (): Record<PlayerKey, number> => ({ alan: 0, opponent: 0 });
 const other = (player: PlayerKey): PlayerKey => (player === "alan" ? "opponent" : "alan");
 
+// Form, court and super tiebreaks read every finished match (finals included);
+// the head-to-head factor is the regular-season record, matching the H2H card.
 export function deriveNextMatchLean(matches: Match[]): NextMatchLean | null {
   const stats = deriveOverviewStats(matches);
+  const headToHead = deriveOverviewStats(regularMatches(matches)).matchRecord;
   const latest = stats.sortedMatches[0];
   if (!latest) return null;
 
@@ -70,7 +73,7 @@ export function deriveNextMatchLean(matches: Match[]): NextMatchLean | null {
   });
 
   const records: Record<LeanFactor["key"], Record<PlayerKey, number>> = {
-    headToHead: stats.matchRecord,
+    headToHead,
     recentForm: recent,
     surface: { alan: surfaceRow.alan, opponent: surfaceRow.opponent },
     superTiebreaks,
@@ -151,13 +154,16 @@ function leanLine(lean: NextMatchLean, names: Record<PlayerKey, string>): string
 }
 
 // Three lines — what just happened, where it stands, the lean — or none when
-// there is no finished match to tell a story about.
+// there is no finished match to tell a story about. The story and standing are
+// regular-season (the finals tells its own through `deriveFinalsNote`); the
+// lean reads every match.
 export function deriveRivalryNote(matches: Match[], names: Record<PlayerKey, string>): string[] {
-  const latest = sortMatchesNewestFirst(matches).find((match) => !isUnfinished(match));
+  const regular = regularMatches(matches);
+  const latest = sortMatchesNewestFirst(regular).find((match) => !isUnfinished(match));
   const lean = deriveNextMatchLean(matches);
   if (!latest || !lean) return [];
 
-  const context = deriveMatchContext(matches, latest.id);
+  const context = deriveMatchContext(regular, latest.id);
   const cameBack = deriveFirstSetConversion([latest]).comebackMatchIds.length > 0;
   const run = context.streakAfter.count;
   const where = standing(context.winner, context.recordBefore, context.recordAfter, names, run >= 2);
@@ -214,13 +220,13 @@ export function deriveFinalsStory(matches: Match[], finals: Match, names: Record
 }
 
 // The Overview handnote while the finals is the latest finished chapter: its
-// story plus the regular-season lean (the season may still go on). Null once a
+// story plus the next-match lean (the season may still go on). Null once a
 // later regular match is finished, or while the finals is unfinished — the
 // regular note then applies.
 export function deriveFinalsNote(matches: Match[], names: Record<PlayerKey, string>): string[] | null {
   const latest = sortMatchesNewestFirst(matches).find((match) => !isUnfinished(match));
   if (!latest || !isFinals(latest)) return null;
   const story = deriveFinalsStory(matches, latest, names);
-  const lean = deriveNextMatchLean(regularMatches(matches));
+  const lean = deriveNextMatchLean(matches);
   return lean ? [...story, leanLine(lean, names)] : story;
 }

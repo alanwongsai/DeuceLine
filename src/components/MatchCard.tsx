@@ -4,6 +4,7 @@ import { Match, Player, PlayerKey } from "../domain/schema";
 import { isFinals } from "../domain/seasons";
 import { SurfaceBadge } from "./SurfaceBadge";
 import { PlayerComparison } from "./PlayerComparison";
+import { FinalsPill } from "./Trophy";
 
 type MatchCardProps = {
   match: Match;
@@ -34,7 +35,7 @@ export function MatchCard({ match, players, onOpen }: MatchCardProps) {
           ) : (
             <span className="match-seq">Match {match.seq} · Date unknown</span>
           )}
-          {isFinals(match) ? <span className="status-pill finals-pill">Finals</span> : null}
+          {isFinals(match) ? <FinalsPill champion={scoreline.winner} /> : null}
           <SurfaceBadge surface={match.surface} />
         </div>
         <h2>
@@ -82,7 +83,7 @@ function UnfinishedCard({ match, players, onOpen }: MatchCardProps) {
             <span className="match-seq">Match {match.seq} · Date unknown</span>
           )}
           <span className="status-pill">In progress</span>
-          {isFinals(match) ? <span className="status-pill finals-pill">Finals</span> : null}
+          {isFinals(match) ? <FinalsPill champion={null} /> : null}
           <SurfaceBadge surface={match.surface} />
         </div>
         <h2>
