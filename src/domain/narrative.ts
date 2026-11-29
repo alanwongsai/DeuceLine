@@ -14,6 +14,7 @@ import {
   sortMatchesNewestFirst,
 } from "./deriveStats";
 import { Match, PlayerKey, Surface } from "./schema";
+import { deriveFinalsOutcome, isFinals, regularMatches } from "./seasons";
 
 export type LeanVerdict = "tossUp" | "slightEdge" | "edge";
 
@@ -165,4 +166,61 @@ export function deriveRivalryNote(matches: Match[], names: Record<PlayerKey, str
     : `${titleCase(where)}.`;
 
   return [headline(latest, names, cameBack), second, leanLine(lean, names)];
+}
+
+// The finals' own story, for the Overview handnote and the finals detail: how
+// the title was won, then where the regular season stands — which the finals
+// never moves. The champion is derived; `matches` is the whole dataset.
+export function deriveFinalsStory(matches: Match[], finals: Match, names: Record<PlayerKey, string>): string[] {
+  const { year, champion } = deriveFinalsOutcome(finals);
+  if (!champion) return [];
+  const name = names[champion];
+  const title = year ? `the ${year} title` : "the year-end title";
+  const court = `on ${titleCase(finals.surface)}`;
+  const cameBack = deriveFirstSetConversion([finals]).comebackMatchIds.length > 0;
+  const fromBehind = cameBack ? ", from a set down" : "";
+  let headlineLine: string;
+  switch (deriveMatchShape(finals)) {
+    case "superTiebreak": {
+      const points = (finals as Extract<Match, { fidelity: "sets" }>).matchTiebreak!;
+      headlineLine = `${name} takes ${title} in a super tiebreak ${points[champion]}–${points[other(champion)]} ${court}${fromBehind}.`;
+      break;
+    }
+    case "thirdSet":
+      headlineLine = cameBack ? `${name} comes back from a set down ${court} to take ${title}.` : `${name} takes ${title} in a third-set decider ${court}.`;
+      break;
+    case "straight":
+      headlineLine = `${name} takes ${title} in straight sets ${court}.`;
+      break;
+    case "scoreOnlyDecider":
+      headlineLine = `${name} takes ${title} in a deciding set ${court}.`;
+      break;
+    default:
+      headlineLine = `${name} takes ${title} ${court}.`;
+  }
+
+  const record = deriveOverviewStats(regularMatches(matches)).matchRecord;
+  if (record.alan + record.opponent === 0) return [headlineLine];
+  const score = (leader: PlayerKey) => `${record[leader]}–${record[other(leader)]}`;
+  let standingLine: string;
+  if (record.alan === record.opponent) standingLine = `The regular season is level at ${record.alan}–${record.opponent}.`;
+  else {
+    const leader: PlayerKey = record.alan > record.opponent ? "alan" : "opponent";
+    standingLine = leader === champion
+      ? `${names[leader]} also leads the regular season ${score(leader)}.`
+      : `${names[leader]} still leads the regular season ${score(leader)}.`;
+  }
+  return [headlineLine, standingLine];
+}
+
+// The Overview handnote while the finals is the latest finished chapter: its
+// story plus the regular-season lean (the season may still go on). Null once a
+// later regular match is finished, or while the finals is unfinished — the
+// regular note then applies.
+export function deriveFinalsNote(matches: Match[], names: Record<PlayerKey, string>): string[] | null {
+  const latest = sortMatchesNewestFirst(matches).find((match) => !isUnfinished(match));
+  if (!latest || !isFinals(latest)) return null;
+  const story = deriveFinalsStory(matches, latest, names);
+  const lean = deriveNextMatchLean(regularMatches(matches));
+  return lean ? [...story, leanLine(lean, names)] : story;
 }

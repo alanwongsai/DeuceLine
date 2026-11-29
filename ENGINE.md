@@ -299,6 +299,11 @@ Validation is pragmatic. Historical tennis data may be imperfect, but obviously 
   (2 on a court, 2 super tiebreaks) is shown but not weighed. It reads as words (toss-up /
   slightly favoured / favoured), never a percentage, and the rivalry-story sheet lists every
   factor. Display names are passed in so the mini program can reuse the same wording.
+  While a finished finals is the latest finished chapter, `deriveFinalsNote` takes over the
+  note: `deriveFinalsStory` (how the title was won, then where the regular season stands —
+  which the finals never moves) plus the regular-season lean. The finals detail's "The crown"
+  shows the same story. A later finished regular match hands the note back to
+  `deriveRivalryNote`.
 - The add/update form shows validation issues through `describeFormIssue`
   (`src/domain/formIssues.ts`), which rewords dataset-path messages ("match match-15 sets[0] …")
   into form language ("Set 1: …"). It only rewords; `validateDataset` still owns every rule.

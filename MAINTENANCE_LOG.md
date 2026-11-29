@@ -57,6 +57,22 @@
 
 ## Log
 
+### v0.15.1 — 2026-11-29
+- Post-finals presentation fixes after the 2026 finals (match 18, Andy 6-7(6) 6-3 6-4). The
+  regular-season record stays apart (10–7 unchanged); only the wording around the finals moves.
+- "From the sidelines" no longer describes match 17 under the finals card: new
+  `deriveFinalsNote` / `deriveFinalsStory` (`src/domain/narrative.ts`) tell how the title was
+  won and where the regular season stands, plus the regular-season lean (kept — extra matches
+  may still be played). A later finished regular match hands the note back.
+- Finals detail "The crown" replaces the system-style line ("stands apart from…") with the
+  same derived story.
+- Finals detail eyebrow drops the repeated year from the date ("2026 Year-End Finals · 29 Nov"),
+  so it no longer wraps an orphaned "2026" at 375px.
+- Tests: 5 new narrative cases (142 total). Typecheck, tests, build and build:core pass;
+  checked at 375px in the dev preview with the live dataset.
+- Still open (not in this change): Overview Surfaces/Timeline are regular-season figures while
+  the Matches filter counts the finals; season split deferred to mid-December.
+
 ### v0.15.0 — 2026-11-27
 - Year-End Finals support, ahead of the 2026 finals on 2026-11-29. A match may carry raw
   `stage: "finals"` (schema, `validateDataset`, JSON schema, `appendMatch`/`replaceMatch`, and

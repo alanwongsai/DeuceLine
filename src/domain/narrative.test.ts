@@ -1,5 +1,5 @@
 import { describe, expect, it } from "vitest";
-import { deriveNextMatchLean, deriveRivalryNote } from "./narrative";
+import { deriveFinalsNote, deriveFinalsStory, deriveNextMatchLean, deriveRivalryNote } from "./narrative";
 import { DetailedMatch, Match, ScoreMatch } from "./schema";
 
 const names = { alan: "Alan", opponent: "Andy" };
@@ -101,5 +101,42 @@ describe("deriveNextMatchLean", () => {
     ];
     const superTiebreaks = deriveNextMatchLean(matches)!.factors.find((factor) => factor.key === "superTiebreaks")!;
     expect(superTiebreaks).toMatchObject({ record: { alan: 1, opponent: 0 }, counted: false, favours: null });
+  });
+});
+
+describe("deriveFinalsNote / deriveFinalsStory", () => {
+  // Regular season Alan 2–1, then Andy wins the finals from a set down after a lost first-set tiebreak.
+  const finals = sets(4, [
+    { alan: 7, opponent: 6, tiebreak: { alan: 8, opponent: 6 } },
+    { alan: 3, opponent: 6 },
+    { alan: 4, opponent: 6 },
+  ], { stage: "finals", date: "2026-11-29", surface: "clay" });
+  const matches: Match[] = [alanWin(1), andyWin(2), alanWin(3), finals];
+
+  it("tells the finals story while it is the latest finished chapter", () => {
+    const note = deriveFinalsNote(matches, names);
+    expect(note?.slice(0, 2)).toEqual([
+      "Andy comes back from a set down on Clay to take the 2026 title.",
+      "Alan still leads the regular season 2–1.",
+    ]);
+    expect(note?.[2]).toMatch(/^Next match: /);
+  });
+
+  it("gives way to the regular note once a later regular match is finished", () => {
+    expect(deriveFinalsNote([...matches, alanWin(5)], names)).toBeNull();
+  });
+
+  it("is null while the finals is unfinished", () => {
+    const pending: Match = { ...finals, status: "unfinished", sets: [{ alan: 7, opponent: 6, tiebreak: { alan: 8, opponent: 6 } }] };
+    expect(deriveFinalsNote([alanWin(1), pending], names)).toBeNull();
+  });
+
+  it("says 'also leads' when the champion leads the regular season", () => {
+    const story = deriveFinalsStory([andyWin(1), andyWin(2), alanWin(3), finals], finals, names);
+    expect(story[1]).toBe("Andy also leads the regular season 2–1.");
+  });
+
+  it("never counts the finals in the regular-season standing", () => {
+    expect(deriveFinalsStory(matches, finals, names)[1]).toContain("2–1");
   });
 });

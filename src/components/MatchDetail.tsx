@@ -9,6 +9,7 @@ import {
   isUnfinished,
   matchGamesTally,
 } from "../domain/deriveStats";
+import { deriveFinalsStory } from "../domain/narrative";
 import { Match, Player, PlayerKey, PointScore } from "../domain/schema";
 import { deriveFinalsOutcome, isFinals, regularMatches } from "../domain/seasons";
 import { Modal } from "./Modal";
@@ -39,7 +40,7 @@ export function MatchDetail({ match, players, matches, onClose, onUpdate, onSele
   }
 
   if (isFinals(match)) {
-    return <FinalsDetail match={match} players={players} onClose={onClose} onSelectMatch={onSelectMatch} previous={previous} next={next} />;
+    return <FinalsDetail match={match} players={players} matches={matches} onClose={onClose} onSelectMatch={onSelectMatch} previous={previous} next={next} />;
   }
 
   // Rivalry impact is regular-season only: the finals never moves the H2H.
@@ -205,16 +206,18 @@ function FinalsDetail({
   onSelectMatch,
   previous,
   next,
-}: Omit<MatchDetailProps, "matches" | "onUpdate"> & { previous: Match | null; next: Match | null }) {
+  matches,
+}: Omit<MatchDetailProps, "onUpdate"> & { previous: Match | null; next: Match | null }) {
   const scoreline = formatWinnerScoreline(match);
   const { year } = deriveFinalsOutcome(match);
+  const story = deriveFinalsStory(matches, match, { alan: players.alan.displayName, opponent: players.opponent.displayName });
   const winner = players[scoreline.winner];
   const games = match.fidelity === "sets" ? matchGamesTally(match) : null;
 
   return (
     <Modal
       titleId="matchDetailTitle"
-      eyebrow={`${year ? `${year} ` : ""}Year-End Finals · ${match.date ? formatDate(match.date) : "Date unknown"}`}
+      eyebrow={`${year ? `${year} ` : ""}Year-End Finals · ${match.date ? formatDate(match.date, false) : "Date unknown"}`}
       title={
         <>
           <span style={identityTextStyle(scoreline.winner)}>{winner.displayName}</span> won <span style={identityTextStyle(scoreline.winner)}>{scoreline.score}</span>
@@ -245,7 +248,7 @@ function FinalsDetail({
         <p className="detail-h2h">
           <span style={identityTextStyle(scoreline.winner)}>{winner.displayName}</span> · {year ? `${year} ` : ""}Champion
         </p>
-        <p className="detail-sub">The finals stands apart from the regular-season head-to-head.</p>
+        {story.map((line) => <p key={line} className="detail-sub">{line}</p>)}
         {games ? <p className="detail-games">Known games · <PlayerComparison alan={`${players.alan.displayName} ${games.alan}`} opponent={`${games.opponent} ${players.opponent.displayName}`} /></p> : null}
       </div>
 
@@ -340,10 +343,12 @@ function MatchTiebreakRow({ points, players }: { points: PointScore; players: Re
   );
 }
 
-function formatDate(value: string): string {
+// `withYear: false` where the year already leads the line (the finals eyebrow),
+// so a phone doesn't wrap an orphaned, repeated year.
+function formatDate(value: string, withYear = true): string {
   return new Intl.DateTimeFormat("en-GB", {
     day: "2-digit",
     month: "short",
-    year: "numeric",
+    ...(withYear ? { year: "numeric" } : {}),
   }).format(new Date(`${value}T12:00:00`));
 }

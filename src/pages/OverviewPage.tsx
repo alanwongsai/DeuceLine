@@ -5,7 +5,7 @@ import { OverviewSheets, OverviewSheetState } from "../components/OverviewSheets
 import { SurfaceBadge } from "../components/SurfaceBadge";
 import { useCountUp } from "../components/useMotion";
 import { deriveCadence, deriveFirstSetConversion, deriveOverviewStats, formatNeutralScoreline, formatWinnerScoreline, isUnfinished, sortMatchesNewestFirst } from "../domain/deriveStats";
-import { deriveRivalryNote } from "../domain/narrative";
+import { deriveFinalsNote, deriveRivalryNote } from "../domain/narrative";
 import { deriveLatestFinals, FinalsOutcome, isFinals, regularMatches } from "../domain/seasons";
 import { DeucelineDataset, Match, PlayerKey } from "../domain/schema";
 
@@ -47,7 +47,8 @@ export function OverviewPage({ dataset, onUpdateMatch, onShowMatches }: Overview
   const streakWinner = stats.currentStreak.winner;
   const winRates = formatPercentagePair(stats.matchRecord.alan, stats.matchRecord.opponent);
   const leader: PlayerKey | null = lead === 0 ? null : lead > 0 ? "alan" : "opponent";
-  const note = deriveRivalryNote(regular, names);
+  // While the finals is the latest finished chapter, the handnote tells its story.
+  const note = deriveFinalsNote(dataset.matches, names) ?? deriveRivalryNote(regular, names);
   const conversion = deriveFirstSetConversion(regular);
 
   return (
