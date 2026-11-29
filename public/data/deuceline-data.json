@@ -344,6 +344,33 @@
           "opponent": 6
         }
       ]
+    },
+    {
+      "id": "match-18",
+      "seq": 18,
+      "stage": "finals",
+      "date": "2026-11-29",
+      "surface": "clay",
+      "location": "Bishop",
+      "fidelity": "sets",
+      "sets": [
+        {
+          "alan": 7,
+          "opponent": 6,
+          "tiebreak": {
+            "alan": 8,
+            "opponent": 6
+          }
+        },
+        {
+          "alan": 3,
+          "opponent": 6
+        },
+        {
+          "alan": 4,
+          "opponent": 6
+        }
+      ]
     }
   ]
 }
